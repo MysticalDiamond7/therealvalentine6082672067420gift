@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S-Rank Access: Chloe</title>
+    <style>
+        :root {
+            --neon: #ff7675;
+            --bpm: 0.4878s; /* 123 BPM calculation */
+        }
+
+        body {
+            margin: 0; padding: 0; background: #0a0a0a; color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden;
+        }
+
+        /* ANIME BG WITH SCANLINES */
+        .bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('assets/anime-bg.jpg') center/cover;
+            opacity: 0.3; z-index: -1;
+        }
+
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%; z-index: 1; pointer-events: none;
+        }
+
+        /* MAIN TERMINAL */
+        .terminal {
+            width: 600px; max-width: 90%; background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--neon); border-radius: 10px;
+            padding: 20px; z-index: 10; box-shadow: 0 0 20px var(--neon);
+            text-align: center;
+        }
+
+        /* PULSING HEART VISUALIZER */
+        .heart-container {
+            margin: 20px 0; font-size: 50px;
+            animation: pulse var(--bpm) infinite;
+            text-shadow: 0 0 15px var(--neon);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* SLIDER STYLING */
+        .slider-label { margin-top: 20px; display: block; font-size: 0.9em; color: var(--neon); }
+        input[type=range] {
+            width: 100%; margin: 15px 0; accent-color: var(--neon);
+        }
+
+        /* TEXT LOG */
+        #log {
+            height: 120px; overflow-y: hidden; text-align: left;
+            background: rgba(255, 255, 255, 0.05); padding: 10px;
+            border: 1px solid #333; font-size: 0.8em; margin: 20px 0;
+        }
+
+        .btn {
+            background: transparent; border: 1px solid var(--neon);
+            color: var(--neon); padding: 10px 20px; cursor: pointer;
+            font-family: inherit; transition: 0.3s;
+        }
+
+        .btn:hover { background: var(--neon); color: #000; box-shadow: 0 0 15px var(--neon); }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="bg"></div>
+    <div class="scanlines"></div>
+
+    <div class="terminal" id="loginBox">
+        <h2 style="color: var(--neon);">[SECURITY GATEWAY]</h2>
+        <p>User: Chloe // Rank: S-Class</p>
+        <button class="btn" onclick="unlock()">INITIALIZE NEURAL LINK</button>
+    </div>
+
+    <div class="terminal hidden" id="mainDashboard">
+        <div class="heart-container">❤️</div>
+        <h2 id="statusText">SYNC STATUS: 50%</h2>
+        
+        <div id="log">> Initializing audio drivers...<br>> Connection stable...</div>
+
+        <label class="slider-label">ADJUST NEURAL SYNC (Volume & Intensity)</label>
+        <input type="range" min="0" max="100" value="50" oninput="updateSync(this.value)">
+
+        <div style="display: flex; justify-content: space-around; margin-top: 20px;">
+            <button class="btn" onclick="playMemory()">DECRYPT MEMORY</button>
+            <button class="btn" onclick="changeVibe()">SWITCH FREQUENCY</button>
+        </div>
+    </div>
+
+    <audio id="music" loop><source src="assets/song.mp3" type="audio/mpeg"></audio>
+
+<script>
+    const music = document.getElementById('music');
+    const log = document.getElementById('log');
+    const statusText = document.getElementById('statusText');
+    
+    const memories = [
+        "> Found packet: Fire Beach sunset detected.",
+        "> Data leak: The 'Spilled Pasta' event recovered. LOL.",
+        "> Audio Log: You humming in the background of my project.",
+        "> Meta Data: Chloe is the best thing to happen in 2026.",
+        "> System Check: Connection at 300Mbps. Love at 999Mbps."
+    ];
+
+    function unlock() {
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('mainDashboard').classList.remove('hidden');
+        music.play();
+        addLog("> Neural Link Established.");
+    }
+
+    function updateSync(val) {
+        music.volume = val / 100;
+        statusText.innerText = `SYNC STATUS: ${val}%`;
+        const neonColor = `hsl(${val * 3.6}, 100%, 70%)`;
+        document.documentElement.style.setProperty('--neon', neonColor);
+        addLog(`> Sync recalibrated to ${val}%.`);
+    }
+
+    function addLog(msg) {
+        log.innerHTML = msg + "<br>" + log.innerHTML;
+    }
+
+    function playMemory() {
+        const randomMem = memories[Math.floor(Math.random() * memories.length)];
+        addLog(randomMem);
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+    }
+
+    function changeVibe() {
+        // Toggle between two songs
+        music.src = music.src.includes('song.mp3') ? 'assets/song2.mp3' : 'assets/song.mp3';
+        music.play();
+        addLog("> Frequency shift detected. Loading new lo-fi sector.");
+    }
+</script>
+</body>
+</html>

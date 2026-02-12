@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chloe.OS // All 4 U</title>
+    <style>
+        :root {
+            --primary: #ff7675;
+            --secondary: #6c5ce7;
+            --bg: #090909;
+            --glass: rgba(20, 20, 20, 0.9);
+            --text: #fff;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; padding: 0; background: var(--bg); font-family: 'Segoe UI', sans-serif; overflow: hidden; color: var(--text); transition: background 0.5s; }
+
+        /* --- 1. GIFT INTRO --- */
+        #gift-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 1s ease;
+        }
+        .gift-box { font-size: 80px; animation: bounce 2s infinite; cursor: pointer; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        /* --- DESKTOP --- */
+        #desktop {
+            opacity: 0; transition: opacity 1s ease 1s;
+            height: 100vh; width: 100vw;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('assets/anime-bg.jpg') center/cover;
+            padding: 15px; position: relative;
+        }
+        body.night-mode #desktop {
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('assets/anime-bg.jpg') center/cover;
+        }
+
+        /* ICONS */
+        .icon-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+            gap: 15px; max-width: 100%; height: 85vh; overflow-y: auto; align-content: start;
+        }
+        .icon {
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            font-size: 0.7em; color: white; cursor: pointer; margin-bottom: 5px;
+        }
+        .icon:active { transform: scale(0.9); }
+        .icon-img {
+            width: 50px; height: 50px; border-radius: 12px; margin-bottom: 5px;
+            background: linear-gradient(135deg, var(--primary), #fab1a0);
+            display: flex; align-items: center; justify-content: center; font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        /* WINDOWS */
+        .window {
+            position: absolute; width: 340px; max-width: 90vw;
+            background: var(--glass); border: 1px solid var(--primary);
+            border-radius: 12px; backdrop-filter: blur(15px);
+            display: none; flex-direction: column; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            animation: popIn 0.3s ease; top: 10%; left: 5%;
+        }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .win-head {
+            padding: 12px; background: var(--primary); color: #000; font-weight: bold;
+            display: flex; justify-content: space-between; align-items: center; font-size: 0.9em;
+        }
+        .win-body { padding: 15px; overflow-y: auto; max-height: 55vh; color: #eee; font-size: 0.9em; }
+        .close-btn { font-size: 1.5em; cursor: pointer; padding: 0 5px; }
+
+        /* --- FEATURE STYLES --- */
+        .btn {
+            background: var(--primary); color: #000; border: none; padding: 10px;
+            width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 5px;
+        }
+        
+        /* Mood Ring */
+        .mood-btn { flex: 1; padding: 5px; border: none; border-radius: 5px; cursor: pointer; font-size: 1.2em; }
+        
+        /* Ticket */
+        .ticket {
+            background: white; color: black; padding: 15px; border-radius: 10px;
+            border-left: 5px solid var(--primary); position: relative;
+            background-image: radial-gradient(circle at left, transparent 10px, white 11px);
+        }
+        
+        /* Canvas */
+        #drawCanvas { background: #fff; border-radius: 5px; cursor: crosshair; touch-action: none; }
+        
+        /* --- VIRTUAL PET FIXES --- */
+        #pet {
+            position: fixed; bottom: 60px; right: -150px; 
+            width: 120px; /* BIGGER SIZE (Was 60px) */
+            cursor: pointer; 
+            animation: walk 25s linear infinite; /* Slower walk for bigger size */
+        }
+        
+        /* FIXED ANIMATION DIRECTION */
+        /* Assuming most GIFs face RIGHT by default. We flip it to face LEFT when moving Left. */
+        @keyframes walk { 
+            0% { right: -150px; transform: scaleX(-1); } /* Start offscreen right, facing LEFT */
+            49% { transform: scaleX(-1); } /* Keep facing LEFT */
+            50% { right: 105vw; transform: scaleX(1); } /* Offscreen left, flip to face RIGHT */
+            99% { transform: scaleX(1); } /* Keep facing RIGHT */
+            100% { right: -150px; transform: scaleX(1); } /* Back to start facing RIGHT (loops to flip) */
+        }
+        
+        .bubble {
+            position: fixed; bottom: 190px; /* Raised higher for bigger pet */
+            right: 20px; background: white; color: black;
+            padding: 10px; border-radius: 10px; font-size: 0.8em; display: none; z-index: 200;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .bubble::after {
+            content: ''; position: absolute; bottom: -10px; right: 30px;
+            border-width: 10px 10px 0; border-style: solid; border-color: white transparent;
+        }
+
+        /* Easter Eggs */
+        .egg { position: absolute; width: 40px; height: 40px; cursor: pointer; opacity: 0; }
+
+        /* Taskbar */
+        .taskbar {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 50px;
+            background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; border-top: 1px solid #333; z-index: 1000;
+        }
+        .toggle-switch { width: 40px; height: 20px; background: #555; border-radius: 20px; position: relative; cursor: pointer; }
+        .toggle-knob { width: 18px; height: 18px; background: white; border-radius: 50%; position: absolute; top: 1px; left: 1px; transition: 0.3s; }
+        .night-mode .toggle-knob { left: 21px; background: var(--primary); }
+
+    </style>
+</head>
+<body>
+
+<div id="gift-layer" onclick="unwrapGift()">
+    <div class="gift-box">🎁</div>
+    <p style="color:var(--primary); margin-top:20px;">For Chloe. Tap to Open.</p>
+</div>
+
+<div id="desktop">
+    <div class="egg" style="top:10%; right:10%;" onclick="alert('🥚 Found Secret 1: You look cute today!')"></div>
+    <div class="egg" style="bottom:20%; left:10%;" onclick="alert('🥚 Found Secret 2: I miss your hugs.')"></div>
+
+    <div class="icon-grid">
+        <div class="icon" onclick="openWin('videoWin')"><div class="icon-img">🎬</div><span>Video Msg</span></div>
+        <div class="icon" onclick="openWin('vinylWin')"><div class="icon-img">📀</div><span>Playlist</span></div>
+        <div class="icon" onclick="openWin('ticketWin')"><div class="icon-img">✈️</div><span>Ticket</span></div>
+        <div class="icon" onclick="openWin('drawWin')"><div class="icon-img">🎨</div><span>Draw</span></div>
+        <div class="icon" onclick="openWin('calcWin')"><div class="icon-img">❤️</div><span>Love Calc</span></div>
+        <div class="icon" onclick="openWin('whyWin')"><div class="icon-img">💝</div><span>Why I Love U</span></div>
+        <div class="icon" onclick="openWin('openWhen')"><div class="icon-img">📂</div><span>Open When...</span></div>
+        <div class="icon" onclick="openWin('galleryWin')"><div class="icon-img">📸</div><span>Gallery</span></div>
+    </div>
+
+    <div class="window" id="videoWin">
+        <div class="win-head"><span>FROM_ME.MP4</span><span class="close-btn" onclick="closeWin('videoWin')">×</span></div>
+        <div class="win-body">
+            <video width="100%" controls style="border-radius:8px;">
+                <source src="assets/video.mp4" type="video/mp4">
+                Your browser does not support video.
+            </video>
+            <p style="text-align:center; font-style:italic;">Just a little message...</p>
+        </div>
+    </div>
+
+    <div class="window" id="vinylWin">
+        <div class="win-head"><span>MOOD_PLAYER.EXE</span><span class="close-btn" onclick="closeWin('vinylWin')">×</span></div>
+        <div class="win-body">
+            <div style="display:flex; gap:10px; margin-bottom:15px;">
+                <button class="mood-btn" style="background:#a29bfe" onclick="setMood('sad')">😭</button>
+                <button class="mood-btn" style="background:#ff7675" onclick="setMood('love')">🥰</button>
+                <button class="mood-btn" style="background:#fdcb6e" onclick="setMood('hype')">😈</button>
+            </div>
+            <p id="nowPlaying" style="text-align:center; font-weight:bold;">Select a Mood...</p>
+            <audio id="audio" controls style="width:100%; margin-top:10px;"><source src="" type="audio/mpeg"></audio>
+        </div>
+    </div>
+
+    <div class="window" id="ticketWin">
+        <div class="win-head"><span>BOARDING_PASS.PDF</span><span class="close-btn" onclick="closeWin('ticketWin')">×</span></div>
+        <div class="win-body">
+            <div class="ticket">
+                <h3 style="margin:0; border-bottom:1px dashed #ccc; padding-bottom:5px;">LDR AIRLINES</h3>
+                <div style="display:flex; justify-content:space-between; margin-top:10px;">
+                    <div><small>PASSENGER</small><br><b>CHLOE</b></div>
+                    <div><small>DESTINATION</small><br><b>BATTARAMULLA</b></div>
+                </div>
+                <div style="margin-top:10px; text-align:right;"><b style="color:var(--primary); font-size:1.5em;">VIP ACCESS</b></div>
+            </div>
+            <p style="text-align:center; font-size:0.8em; margin-top:10px;">Valid Forever. Non-transferable.</p>
+        </div>
+    </div>
+
+    <div class="window" id="drawWin">
+        <div class="win-head"><span>DRAW_HEART.EXE</span><span class="close-btn" onclick="closeWin('drawWin')">×</span></div>
+        <div class="win-body">
+            <canvas id="drawCanvas" width="280" height="200"></canvas>
+            <button class="btn" onclick="clearCanvas()">Clear Board</button>
+        </div>
+    </div>
+
+    <div class="window" id="calcWin">
+        <div class="win-head"><span>COMPATIBILITY.EXE</span><span class="close-btn" onclick="closeWin('calcWin')">×</span></div>
+        <div class="win-body" style="text-align:center;">
+            <input id="name1" placeholder="Your Name" style="width:100%; padding:8px; margin-bottom:5px;">
+            <input id="name2" placeholder="My Name" style="width:100%; padding:8px; margin-bottom:10px;">
+            <button class="btn" onclick="calcLove()">CALCULATE</button>
+            <h2 id="loveResult" style="color:var(--primary); display:none;"></h2>
+        </div>
+    </div>
+
+    <div class="window" id="whyWin">
+        <div class="win-head"><span>REASONS.TXT</span><span class="close-btn" onclick="closeWin('whyWin')">×</span></div>
+        <div class="win-body" style="text-align:center;">
+            <h3 id="reasonText">...</h3>
+            <button class="btn" onclick="newReason()">Tell Me Why</button>
+        </div>
+    </div>
+
+    <div class="window" id="openWhen">
+        <div class="win-head"><span>SECRET_FOLDER</span><span class="close-btn" onclick="closeWin('openWhen')">×</span></div>
+        <div class="win-body">
+            <div onclick="alert('Message: Remember that I am always just a call away. You are stronger than you think.')" style="padding:10px; background:rgba(255,255,255,0.1); margin-bottom:5px; border-radius:5px; cursor:pointer;">📂 Open when you're sad</div>
+            <div onclick="alert('Message: I am probably being stupid. I am sorry. I love you.')" style="padding:10px; background:rgba(255,255,255,0.1); margin-bottom:5px; border-radius:5px; cursor:pointer;">📂 Open when you're mad</div>
+            <div onclick="alert('Message: Look at the mirror. That is my whole world.')" style="padding:10px; background:rgba(255,255,255,0.1); margin-bottom:5px; border-radius:5px; cursor:pointer;">📂 Open when you need hype</div>
+        </div>
+    </div>
+
+    <div class="window" id="galleryWin">
+        <div class="win-head"><span>US.JPG</span><span class="close-btn" onclick="closeWin('galleryWin')">×</span></div>
+        <div class="win-body">
+            <img id="gImg" src="assets/us1.jpg" style="width:100%; border-radius:8px;">
+            <button class="btn" onclick="nextSlide()">Next Photo</button>
+        </div>
+    </div>
+
+    <img id="pet" src="assets/pet.gif" onclick="petTalk()">
+    <div id="petBubble" class="bubble">Meow! Miss you! ❤️</div>
+
+    <div class="taskbar">
+        <span style="color:var(--primary); font-weight:bold;">Start</span>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:0.8em;">Night Mode</span>
+            <div class="toggle-switch" onclick="toggleNight()">
+                <div class="toggle-knob"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- SETUP & UTILS ---
+    let zIdx = 100;
+    function openWin(id) {
+        const w = document.getElementById(id);
+        w.style.display = 'flex';
+        w.style.zIndex = ++zIdx;
+        if(window.innerWidth < 600) { w.style.left = '5vw'; w.style.top = '10vh'; }
+    }
+    function closeWin(id) { document.getElementById(id).style.display = 'none'; }
+    function unwrapGift() {
+        document.getElementById('gift-layer').style.opacity = '0';
+        setTimeout(()=> document.getElementById('gift-layer').style.display = 'none', 1000);
+        document.getElementById('desktop').style.opacity = '1';
+    }
+
+    // --- DRAG LOGIC ---
+    document.querySelectorAll('.win-head').forEach(h => {
+        h.addEventListener('mousedown', startDrag);
+        h.addEventListener('touchstart', startDrag, {passive: false});
+        function startDrag(e) {
+            const w = h.parentElement; w.style.zIndex = ++zIdx;
+            const cx = e.clientX || e.touches[0].clientX;
+            const cy = e.clientY || e.touches[0].clientY;
+            let ox = cx - w.offsetLeft, oy = cy - w.offsetTop;
+            function move(e) {
+                e.preventDefault();
+                const mx = e.clientX || e.touches[0].clientX;
+                const my = e.clientY || e.touches[0].clientY;
+                w.style.left = (mx - ox) + 'px'; w.style.top = (my - oy) + 'px';
+            }
+            function stop() { 
+                document.removeEventListener('mousemove', move); 
+                document.removeEventListener('touchmove', move); 
+            }
+            document.addEventListener('mousemove', move);
+            document.addEventListener('touchmove', move, {passive: false});
+            document.addEventListener('mouseup', stop);
+            document.addEventListener('touchend', stop);
+        }
+    });
+
+    // --- FEATURE 2: MOOD RING ---
+    const audio = document.getElementById('audio');
+    function setMood(mood) {
+        if(mood === 'sad') { audio.src = 'assets/song1.mp3'; document.getElementById('nowPlaying').innerText = "Playing: Sad/Slow Vibe"; document.body.style.filter = "grayscale(50%)"; }
+        if(mood === 'love') { audio.src = 'assets/song2.mp3'; document.getElementById('nowPlaying').innerText = "Playing: Love Song"; document.body.style.filter = "sepia(20%)"; }
+        if(mood === 'hype') { audio.src = 'assets/song3.mp3'; document.getElementById('nowPlaying').innerText = "Playing: Hype Vibe"; document.body.style.filter = "contrast(120%)"; }
+        audio.play();
+    }
+
+    // --- FEATURE 4: DRAWING ---
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    let painting = false;
+    ctx.strokeStyle = "#ff7675"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    
+    function startP(e) { painting = true; draw(e); }
+    function endP() { painting = false; ctx.beginPath(); }
+    function draw(e) {
+        if(!painting) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+        ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+    }
+    canvas.addEventListener('mousedown', startP); canvas.addEventListener('touchstart', startP);
+    canvas.addEventListener('mouseup', endP); canvas.addEventListener('touchend', endP);
+    canvas.addEventListener('mousemove', draw); canvas.addEventListener('touchmove', draw);
+    function clearCanvas() { ctx.clearRect(0,0,canvas.width, canvas.height); }
+
+    // --- FEATURE 7: LOVE CALC ---
+    function calcLove() {
+        const n1 = document.getElementById('name1').value.toLowerCase();
+        const n2 = document.getElementById('name2').value.toLowerCase();
+        const res = document.getElementById('loveResult');
+        res.style.display = 'block';
+        res.innerText = "Calculating...";
+        setTimeout(() => {
+            if((n1.includes('chloe') || n2.includes('chloe'))) {
+                res.innerText = "1000% - PERFECT MATCH ❤️";
+            } else {
+                res.innerText = Math.floor(Math.random() * 20 + 80) + "% - PRETTY GOOD!";
+            }
+        }, 1000);
+    }
+
+    // --- FEATURE 6: REASONS ---
+    const reasons = ["Your smile", "How you handle my FL Studio obsession", "Your eyes", "The way you laugh", "Everything about you"];
+    function newReason() {
+        document.getElementById('reasonText').innerText = reasons[Math.floor(Math.random() * reasons.length)];
+    }
+
+    // --- FEATURE 9: VIRTUAL PET ---
+    function petTalk() {
+        const b = document.getElementById('petBubble');
+        b.style.display = 'block';
+        setTimeout(() => b.style.display = 'none', 3000);
+    }
+
+    // --- FEATURE 8: NIGHT MODE ---
+    function toggleNight() {
+        document.body.classList.toggle('night-mode');
+    }
+
+    // --- GALLERY ---
+    let gIdx = 1;
+    function nextSlide() {
+        gIdx++; if(gIdx>5) gIdx=1;
+        document.getElementById('gImg').src = `assets/us${gIdx}.jpg`;
+    }
+</script>
+</body>
+</html>
